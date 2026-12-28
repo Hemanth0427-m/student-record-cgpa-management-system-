@@ -1,0 +1,172 @@
+#include <stdio.h>
+#include <string.h>
+
+#define N 100
+#define SUBJECTS 5
+
+struct Student
+{
+    int roll;
+    char name[50];
+    float marks[SUBJECTS];
+    float total, percentage, cgpa;
+};
+
+struct Student s[N];
+int count = 0;
+
+// Function to calculate total and CGPA
+void calculate(int i)
+{
+    int j;
+    s[i].total = 0;
+
+    for(j = 0; j < SUBJECTS; j++)
+    {
+        s[i].total += s[i].marks[j];
+    }
+
+    s[i].percentage = s[i].total / SUBJECTS;
+    s[i].cgpa = s[i].percentage / 10;
+}
+
+// Function to add student record
+void addStudent()
+{
+    int i, j;
+
+    if(count >= N)
+    {
+        printf("Student limit reached!\n");
+        return;
+    }
+
+    printf("Enter Roll Number: ");
+    scanf("%d", &s[count].roll);
+
+    printf("Enter Name: ");
+    scanf(" %49[^\n]", s[count].name);
+
+    for(j = 0; j < SUBJECTS; j++)
+    {
+        printf("Enter marks of subject %d: ", j + 1);
+        scanf("%f", &s[count].marks[j]);
+    }
+
+    calculate(count);
+    count++;
+
+    printf("Student record added successfully!\n");
+}
+
+// Function to display all records
+void display()
+{
+    int i;
+
+    for(i = 0; i < count; i++)
+    {
+        printf("\nRoll Number: %d", s[i].roll);
+        printf("\nName: %s", s[i].name);
+        printf("\nTotal: %.2f", s[i].total);
+        printf("\nPercentage: %.2f", s[i].percentage);
+        printf("\nCGPA: %.2f\n", s[i].cgpa);
+    }
+}
+
+// Function to search student
+void searchStudent()
+{
+    int roll, i, found = 0;
+    char name[50];
+
+    printf("Enter roll number or name: ");
+    scanf(" %49[^\n]", name);
+
+    for(i = 0; i < count; i++)
+    {
+        if(s[i].roll == atoi(name) ||
+           strcmp(s[i].name, name) == 0)
+        {
+            printf("\nStudent Found!");
+            printf("\nRoll: %d", s[i].roll);
+            printf("\nName: %s", s[i].name);
+            printf("\nCGPA: %.2f\n", s[i].cgpa);
+            found = 1;
+        }
+    }
+
+    if(!found)
+        printf("Student not found!\n");
+}
+
+// Function to sort students by CGPA
+void sortStudents()
+{
+    int i, j;
+    struct Student temp;
+
+    for(i = 0; i < count - 1; i++)
+    {
+        for(j = 0; j < count - i - 1; j++)
+        {
+            if(s[j].cgpa < s[j + 1].cgpa)
+            {
+                temp = s[j];
+                s[j] = s[j + 1];
+                s[j + 1] = temp;
+            }
+        }
+    }
+
+    printf("Students sorted by CGPA!\n");
+    display();
+}
+
+// Main function
+int main()
+{
+    int choice;
+
+    do
+    {
+        printf("\n\n--- STUDENT MANAGEMENT SYSTEM ---");
+        printf("\n1. Add Student");
+        printf("\n2. Display Students");
+        printf("\n3. Search Student");
+        printf("\n4. Sort by CGPA");
+        printf("\n5. Exit");
+
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+                addStudent();
+                break;
+
+            case 2:
+                display();
+                break;
+
+            case 3:
+                searchStudent();
+                break;
+
+            case 4:
+                sortStudents();
+                break;
+
+            case 5:
+                printf("Program ended.");
+                break;
+
+            default:
+                printf("Invalid choice!");
+        }
+
+    } while(choice != 5);
+
+    return 0;
+}
